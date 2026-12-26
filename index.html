@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6fb">
+<meta name="description" content="Forma is a falling-block puzzle. Fit the pieces, clear rows, and build a streak. Play with a keyboard or touch.">
+<title>Forma — Block Puzzle</title>
+<link rel="preload" href="DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="SpaceGrotesk_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Forma</h1>
+  <nav aria-label="Game settings">
+    <button class="pill" id="help" aria-label="How to play"><i data-i="help"></i><span>How to play</span></button>
+    <button class="circle" id="sound" aria-label="Mute sound" title="Mute sound"><i data-i="volume"></i></button>
+    <button class="circle" id="theme" aria-label="Dark mode" title="Dark mode"><i data-i="moon"></i></button>
+  </nav>
+</header>
+<main>
+ <section class="console" aria-label="Forma game">
+   <div class="panel stats">
+     <div class="score"><span>Score</span><strong id="score">0</strong></div>
+     <div class="best"><span><i data-i="trophy"></i>Best</span><b id="best">0</b></div>
+     <div class="stat level"><span>Level</span><b id="level">1</b></div>
+     <div class="stat lines"><span>Lines</span><b id="lines">0</b></div>
+   </div>
+   <button id="hold" class="panel" title="Swap with reserve (C)" aria-label="Swap with reserve">
+     <span class="panelHead">Hold <kbd>C</kbd></span>
+     <canvas id="reserve" aria-hidden="true"></canvas>
+   </button>
+   <div id="actions">
+     <button id="play" class="primary"><i data-i="play"></i><span>Start game</span></button>
+     <button id="restart" aria-label="Restart game" title="Restart game" hidden><i data-i="restart"></i></button>
+   </div>
+   <div id="board" class="panel">
+     <canvas id="field" role="img" aria-label="Playing field, ten columns by eighteen rows. Use the arrow keys or touch controls."></canvas>
+     <div id="callout" aria-live="polite"></div>
+     <div id="shade" hidden>
+       <div id="pauseIcon"><i data-i="pause"></i></div>
+       <h2 id="stateTitle">Paused</h2>
+       <p id="result"></p>
+       <button id="resume" class="primary"><i data-i="play"></i><span>Resume</span></button>
+     </div>
+   </div>
+   <section id="queue" class="panel">
+     <h2 class="panelHead">Next</h2>
+     <div class="previews"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+   </section>
+   <section class="panel controls">
+     <h2 class="panelHead">Controls</h2>
+     <div><span>Move</span><kbd><i data-i="left"></i></kbd><kbd><i data-i="right"></i></kbd></div>
+     <div><span>Rotate</span><kbd><i data-i="up"></i></kbd></div>
+     <div><span>Soft drop</span><kbd><i data-i="down"></i></kbd></div>
+     <div><span>Hard drop</span><kbd>Space</kbd></div>
+     <div><span>Pause</span><kbd>P</kbd></div>
+   </section>
+   <section class="pad" aria-label="On-screen controls">
+     <button data-move="left" aria-label="Move left" title="Move left"><i data-i="left"></i></button>
+     <button data-move="right" aria-label="Move right" title="Move right"><i data-i="right"></i></button>
+     <button data-move="rotate" aria-label="Rotate" title="Rotate"><i data-i="rotate"></i></button>
+     <button data-move="down" aria-label="Soft drop" title="Soft drop"><i data-i="down"></i></button>
+     <button data-move="drop" aria-label="Hard drop" title="Hard drop"><i data-i="drop"></i></button>
+   </section>
+ </section>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="dialogtop"><h2 id="guide-title">How to play</h2><button class="x" aria-label="Close" data-close><i data-i="close"></i></button></div>
+  <p>Fit the falling pieces together to fill horizontal lines. A full line disappears. Keep the stack low enough for the next piece to enter.</p>
+  <div class="tip"><i data-i="layers"></i><p>Follow the outline to see where your piece will land. Use <b>Hold</b> to swap in your reserve once per turn.</p></div>
+  <div class="tip"><i data-i="bolt"></i><p>Clear lines on consecutive turns to earn a streak bonus. The game speeds up every eight lines.</p></div>
+  <div class="tip touchHelp"><i data-i="move"></i><p>Tap the grid to rotate, drag to move, or swipe down quickly to drop. You can also use the buttons below the board.</p></div>
+  <p class="keyboardHelp">Move with ← and →, rotate with ↑ or Z, and hold ↓ to fall faster. Space drops the piece. C swaps it and P pauses.</p>
+  <button data-close class="primary">Got it</button>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <div class="dialogtop"><h2 id="confirm-title">Restart game?</h2><button class="x" aria-label="Close" data-close><i data-i="close"></i></button></div>
+  <p>Your current run will end. Your best score will stay saved on this device.</p>
+  <div class="answer"><button class="cancel" data-close>Cancel</button><button class="primary" id="yes">Restart</button></div>
+</dialog>
+<script src="pieces.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
