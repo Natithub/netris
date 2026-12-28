@@ -16,22 +16,16 @@ const SHAPES={
  house:['P',['110','111']],
  rod:['C',['11111']]
 };
+// Flat rainbow palette, shared by the board, previews and browser icon.
 const COLOR={
- V:['#a47bff','#8956f3','#7241da'],B:['#668aff','#4671f7','#3256dd'],
- Y:['#ffda63','#ffc130','#efa21a'],P:['#ff839d','#fa587e','#e6436b'],
- O:['#ffac65','#ff8742','#eb6d2c'],G:['#48dfbc','#20c9a2','#0eac89'],
- C:['#5cd5fb','#2dbbf1','#16a0dc']
+ P:'#e35646', O:'#ed8a43', Y:'#f2c338', G:'#3bb574',
+ B:'#418ce3', C:'#585bce', V:'#9563d9'
 };
 const COLS=10,ROWS=18;
-const OPENING=[
- '........C.',
- 'G.......CC',
- 'GG.....YYC',
- 'GBB...PYYO',
- 'BBBV.PPPOO',
- 'VVVVY.BBOO'
-];
 const design={
+ infinity:'M12 12C9 8 7.5 7 5.7 7 3.1 7 1.5 9.3 1.5 12s1.6 5 4.2 5c1.8 0 3.3-1 6.3-5s4.5-5 6.3-5c2.6 0 4.2 2.3 4.2 5s-1.6 5-4.2 5c-1.8 0-3.3-1-6.3-5Z',
+ timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 0v4M18 8l2-2M12 14l3-3',
+ fire:'M12 22a8 8 0 0 0 8-8c0-4-3-8-4-8 0 3-1 4-2 4 0-3-1-6-5-8 1 5-5 7-5 12a8 8 0 0 0 8 8ZM9 19c0-2 2-3 3-5 1 2 3 3 3 5a3 3 0 0 1-6 0Z',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9.2 9.3a2.82 2.82 0 1 1 4.5 2.25C12.6 12.35 12 12.6 12 14 M12 17h.01',
  moon:'M20.8 14a9 9 0 0 1-10.9-10.9A9.05 9.05 0 1 0 20.8 14Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19',
@@ -58,18 +52,11 @@ function rounded(c,x,y,w,h,r){
  c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
 }
 function tile(c,k,x,y,s,ghost=false){
- const [upper,face,lip]=COLOR[k],g=Math.max(.85,s*.036),r=s*.178;
- x+=g;y+=g;const w=s-2*g;
- if(ghost){
-  c.fillStyle=face+'22';rounded(c,x,y,w,w,r);
-  c.lineWidth=Math.max(1.25,s*.045);c.strokeStyle=face+'99';
-  c.beginPath();c.roundRect(x+c.lineWidth/2,y+c.lineWidth/2,w-c.lineWidth,w-c.lineWidth,r*.9);c.stroke();return
- }
- c.fillStyle=lip;rounded(c,x,y,w,w,r);
- const gradient=c.createLinearGradient(x,y,x+s*.28,y+w);
- gradient.addColorStop(0,upper);gradient.addColorStop(.85,face);
- c.fillStyle=gradient;rounded(c,x,y,w,w-s*.085,r);
- c.fillStyle='#ffffff3d';rounded(c,x+w*.12,y+w*.064,w*.76,Math.max(.75,w*.035),w*.03)
+ const gap=Math.max(.85,s*.033);
+ c.fillStyle=COLOR[k];
+ c.globalAlpha=ghost?(dark?.38:.24):1;
+ rounded(c,x+gap,y+gap,s-2*gap,s-2*gap,s*.103);
+ c.globalAlpha=1;
 }
 function canvasContext(el){
  const dpr=Math.min(devicePixelRatio||1,3),{width:w,height:h}=el.getBoundingClientRect();
@@ -93,12 +80,21 @@ function paintBoard(){
  const {c,w,h}=data,s=w/COLS;
  c.scale(1,h/(s*ROWS));
  const theme=getComputedStyle(document.documentElement);
- c.fillStyle=theme.getPropertyValue('--grid');rounded(c,0,0,w,s*ROWS,s*.27);
- c.fillStyle=theme.getPropertyValue('--panel');rounded(c,1,1,w-2,s*ROWS-2,s*.246);
- c.strokeStyle=theme.getPropertyValue('--grid');c.lineWidth=1;c.beginPath();
- for(let x=1;x<COLS;x++){c.moveTo(s*x,0);c.lineTo(s*x,s*ROWS)}
- for(let y=1;y<ROWS;y++){c.moveTo(0,s*y);c.lineTo(w,s*y)}
- c.stroke();
+ c.fillStyle=theme.getPropertyValue('--grid');
+ // Small edge markers show the high-stack warning in Hard mode.
+ if(rule==='hard'){
+  c.save();c.fillStyle=COLOR.P;
+  for(let i=0;i<2;i++){
+   c.save();c.translate(i?w:0,s*3);c.scale(i?-1:1,1);
+   c.beginPath();c.moveTo(0,-.16*s);c.lineTo(.2*s,0);c.lineTo(0,.16*s);c.closePath();c.fill();c.restore()
+  }
+  c.restore()
+ }
+ for(let x=1;x<COLS;x++)for(let y=1;y<ROWS;y++){
+  if(rule==='hard'&&y===3){
+   c.save();c.fillStyle=COLOR.P;rounded(c,x*s-s*.09,y*s-.85,s*.18,1.7,.85);c.restore()
+  }else{c.beginPath();c.arc(s*x,s*y,Math.max(.88,s*.032),0,Math.PI*2);c.fill()}
+ }
  board.forEach((row,y)=>row.forEach((k,x)=>{if(k)tile(c,k,x*s,y*s,s)}));
  if(mode==='over'||!piece)return;
  const key=SHAPES[piece.id][0];
@@ -111,5 +107,5 @@ function paintAll(){
  previews.forEach((canvas,i)=>preview(canvas,queue[i]));
 }
 const badge=document.createElement('canvas');badge.width=badge.height=64;
-const bc=badge.getContext('2d');['#897bff','#ff9463','#534aea','#7165ff'].forEach((col,i)=>{bc.fillStyle=col;rounded(bc,2+i%2*32,2+Math.floor(i/2)*32,28,28,7)});
+const bc=badge.getContext('2d');[COLOR.B,COLOR.O,COLOR.C,COLOR.G].forEach((col,i)=>{bc.fillStyle=col;rounded(bc,2+i%2*32,2+Math.floor(i/2)*32,28,28,4)});
 const fav=document.createElement('link');fav.rel='icon';fav.href=badge.toDataURL();document.head.append(fav);

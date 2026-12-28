@@ -3,29 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6fb">
-<meta name="description" content="Forma is a falling-block puzzle. Fit the pieces, clear rows, and build a streak. Play with a keyboard or touch.">
-<title>Forma — Block Puzzle</title>
+<meta name="theme-color" content="#eff1f7">
+<meta name="description" content="Netris is a falling-block puzzle. Fit the pieces, clear rows, and build a streak. Play with a keyboard or touch.">
+<title>Netris — Block Puzzle</title>
 <link rel="preload" href="DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="SpaceGrotesk_700Bold.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Forma</h1>
+  <h1><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Netris</h1>
+  <div class="modes" role="group" aria-label="Game mode">
+    <button data-rule="endless" aria-pressed="true" aria-label="Endless" aria-describedby="endless-desc"><i data-i="infinity"></i><span>Endless<small id="endless-desc">Beat your high score.</small></span></button>
+    <button data-rule="sprint" aria-pressed="false" aria-label="Sprint" aria-describedby="sprint-desc"><i data-i="timer"></i><span>Sprint<small id="sprint-desc">Race to clear 20 lines.</small></span></button>
+    <button data-rule="hard" aria-pressed="false" aria-label="Hard" aria-describedby="hard-desc"><i data-i="fire"></i><span>Hard<small id="hard-desc">Start at double speed.</small></span></button>
+  </div>
   <nav aria-label="Game settings">
     <button class="pill" id="help" aria-label="How to play"><i data-i="help"></i><span>How to play</span></button>
     <button class="circle" id="sound" aria-label="Mute sound" title="Mute sound"><i data-i="volume"></i></button>
     <button class="circle" id="theme" aria-label="Dark mode" title="Dark mode"><i data-i="moon"></i></button>
   </nav>
 </header>
+<p id="modeHint" aria-live="polite"></p>
 <main>
- <section class="console" aria-label="Forma game">
+ <section class="console" aria-label="Netris game">
    <div class="panel stats">
-     <div class="score"><span>Score</span><strong id="score">0</strong></div>
+     <div class="score"><div class="scoreTop"><span id="scoreLabel">Score</span><i id="modeIcon" data-i="infinity"></i></div><strong id="score">0</strong></div>
      <div class="best"><span><i data-i="trophy"></i>Best</span><b id="best">0</b></div>
      <div class="stat level"><span>Level</span><b id="level">1</b></div>
      <div class="stat lines"><span>Lines</span><b id="lines">0</b></div>
+     <div id="track" role="progressbar" aria-valuemin="0"><div></div></div>
    </div>
    <button id="hold" class="panel" title="Swap with reserve (C)" aria-label="Swap with reserve">
      <span class="panelHead">Hold <kbd>C</kbd></span>
@@ -69,15 +76,20 @@
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="dialogtop"><h2 id="guide-title">How to play</h2><button class="x" aria-label="Close" data-close><i data-i="close"></i></button></div>
   <p>Fit the falling pieces together to fill horizontal lines. A full line disappears. Keep the stack low enough for the next piece to enter.</p>
-  <div class="tip"><i data-i="layers"></i><p>Follow the outline to see where your piece will land. Use <b>Hold</b> to swap in your reserve once per turn.</p></div>
-  <div class="tip"><i data-i="bolt"></i><p>Clear lines on consecutive turns to earn a streak bonus. The game speeds up every eight lines.</p></div>
+  <div class="rules">
+   <p><b>Endless</b> Build your highest score. Level up every 8 lines.</p>
+   <p><b>Sprint</b> Clear 20 lines as fast as possible.</p>
+   <p><b>Hard</b> Start two rows higher at double speed. Level up every 5 lines. The red markers warn when the stack is near the top.</p>
+  </div>
+  <div class="tip"><i data-i="layers"></i><p>Follow the faded piece to see where your piece will land. Use <b>Hold</b> to swap in your reserve once per turn.</p></div>
+  <div class="tip"><i data-i="bolt"></i><p>Clear lines on consecutive turns to earn a streak bonus. Speed increases with each level.</p></div>
   <div class="tip touchHelp"><i data-i="move"></i><p>Tap the grid to rotate, drag to move, or swipe down quickly to drop. You can also use the buttons below the board.</p></div>
   <p class="keyboardHelp">Move with ← and →, rotate with ↑ or Z, and hold ↓ to fall faster. Space drops the piece. C swaps it and P pauses.</p>
   <button data-close class="primary">Got it</button>
 </dialog>
 <dialog id="confirm" aria-labelledby="confirm-title">
   <div class="dialogtop"><h2 id="confirm-title">Restart game?</h2><button class="x" aria-label="Close" data-close><i data-i="close"></i></button></div>
-  <p>Your current run will end. Your best score will stay saved on this device.</p>
+  <p>Your current run will end. Your best results will stay saved on this device.</p>
   <div class="answer"><button class="cancel" data-close>Cancel</button><button class="primary" id="yes">Restart</button></div>
 </dialog>
 <script src="pieces.js"></script>
